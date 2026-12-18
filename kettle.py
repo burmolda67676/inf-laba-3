@@ -37,19 +37,21 @@ class MealyMachine:
 
 
 def turing(word):
-    rules = {
-        (0, 'a'): ('1', 1, 1), (0, 'b'): ('0', 1, 0), (0, 'c'): ('0', 1, 0),
-        (1, 'a'): ('1', 1, 1), (1, 'b'): ('0', 1, 0), (1, 'c'): ('2', 1, 2),
-        (2, 'a'): ('2', 1, 2), (2, 'b'): ('0', 1, 0), (2, 'c'): ('2', 1, 2)
-    }
-    for q in range(3):
-        rules[q, '_'] = ('_', 0, 'H')
+    rules = (
+        (("1", 1, 1), ("0", 1, 0), ("0", 1, 0)),
+        (("1", 1, 1), ("0", 1, 0), ("2", 1, 2)),
+        (("2", 1, 2), ("0", 1, 0), ("2", 1, 2)),
+    )
     tape = dict(enumerate(word))
     head = 0
     state = 0
-    while state != 'H':
-        symbol = tape.get(head, '_')
-        tape[head], move, state = rules[state, symbol]
+    while state != "H":
+        symbol = tape.get(head, "_")
+        if symbol == "_":
+            state = "H"
+            continue
+        digit, move, state = rules[state][EVENTS.index(symbol)]
+        tape[head] = digit
         head += move
     return ''.join(tape[i] for i in range(len(word)))
 
@@ -98,5 +100,5 @@ if __name__ == '__main__':
     for event in word:
         x = moore.process(event)
         y = mealy.process(event)
-        print(event, 'q'+str(moore.state), 'q'+str(mealy.state), x, y, sep=' | ')
+        print(event, f'q{moore.state}', f'q{mealy.state}', x, y, sep=' | ')
     print('Лента машины Тьюринга:', turing(word))
